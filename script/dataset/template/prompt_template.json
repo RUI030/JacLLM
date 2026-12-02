@@ -89,6 +89,12 @@
         "{path} has several unimplemented bodies. Implement:\n{targets}",
         "Please finish the following in {path} and check the file:\n{targets}"
     ],
+    "code_fix_feedback":[
+        "That program fails with this error:\n{error}\nFix it and return the complete corrected program.",
+        "Running it gives:\n{error}\nPlease fix the program and send the full corrected version.",
+        "The checker rejected it:\n{error}\nReturn the whole program with the problem fixed.",
+        "It still fails:\n{error}\nFix this and give me the complete program again."
+    ],
     "system_chat":[
         "You are a Jac programming assistant in a chat interface. Put all Jac code in your reply inside a ```jac fenced code block.",
         "You are an expert AI assistant for the jac programming language. This is a chat interface, so write any Jac code you give as a ```jac fenced block.",

@@ -1,0 +1,108 @@
+{
+    "train": {
+        "count": 671,
+        "tokens_est": 2858619,
+        "length": {
+            "unit": "characters",
+            "avg": 17040.95,
+            "median": 16601,
+            "std": 10851.32,
+            "min": 2061,
+            "max": 50003,
+            "total": 11434478
+        },
+        "histogram": {
+            "<=100": 0,
+            "101-200": 0,
+            "201-500": 0,
+            "501-1000": 0,
+            "1001-2000": 0,
+            "2001-5000": 125,
+            "5001-10000": 115,
+            ">10000": 431
+        },
+        "property": {
+            "format": {
+                "diff": 0,
+                "jac": 671,
+                "markdown": 0,
+                "repo": 0,
+                "session": 0
+            },
+            "class": {
+                "fullstack": 0,
+                "function": 0,
+                "graph": 0,
+                "osp": 671
+            },
+            "source": {
+                "agent": 671,
+                "article": 0,
+                "code": 0,
+                "docs": 0,
+                "other": 0
+            }
+        },
+        "combinations": [
+            {
+                "format": "jac",
+                "class": "osp",
+                "source": "agent",
+                "count": 671
+            }
+        ]
+    },
+    "valid": {
+        "count": 74,
+        "tokens_est": 331157,
+        "length": {
+            "unit": "characters",
+            "avg": 17900.42,
+            "median": 16949.0,
+            "std": 9694.59,
+            "min": 2203,
+            "max": 42401,
+            "total": 1324631
+        },
+        "histogram": {
+            "<=100": 0,
+            "101-200": 0,
+            "201-500": 0,
+            "501-1000": 0,
+            "1001-2000": 0,
+            "2001-5000": 9,
+            "5001-10000": 11,
+            ">10000": 54
+        },
+        "property": {
+            "format": {
+                "diff": 0,
+                "jac": 74,
+                "markdown": 0,
+                "repo": 0,
+                "session": 0
+            },
+            "class": {
+                "fullstack": 0,
+                "function": 0,
+                "graph": 0,
+                "osp": 74
+            },
+            "source": {
+                "agent": 74,
+                "article": 0,
+                "code": 0,
+                "docs": 0,
+                "other": 0
+            }
+        },
+        "combinations": [
+            {
+                "format": "jac",
+                "class": "osp",
+                "source": "agent",
+                "count": 74
+            }
+        ]
+    }
+}

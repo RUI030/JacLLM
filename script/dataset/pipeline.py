@@ -40,6 +40,19 @@ def chat_style(fp: str, prompts: dict, ratio: float = FENCE_RATIO):
     return system, (lambda code: f"```jac\n{code}\n```") if fenced else (lambda code: code)
 
 
+def token_counter(tokenizer_name: str):
+    """Chat-template token count of a message list (tool-call arguments given as JSON strings); `.tok` is the tokenizer."""
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(tokenizer_name)
+    def n_tokens(msgs: list[dict], tools: list[dict] | None = None) -> int:
+        parsed = [{**m, "tool_calls": [{**c, "function": {**c["function"], "arguments": json.loads(c["function"]["arguments"])}}
+                                       for c in m["tool_calls"]]} if "tool_calls" in m else m for m in msgs]
+        text = tok.apply_chat_template(parsed, tools=tools, tokenize=False)
+        return len(tok(text, add_special_tokens=False)["input_ids"])
+    n_tokens.tok = tok
+    return n_tokens
+
+
 def split_and_write(records: list[dict], out_dir, valid_size: float,
                     format: str = "jsonl") -> dict[str, int]:
     """Split an already-shuffled list of records into train/valid and write.
