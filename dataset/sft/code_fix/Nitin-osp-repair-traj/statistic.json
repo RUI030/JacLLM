@@ -1,15 +1,15 @@
 {
     "train": {
-        "count": 671,
-        "tokens_est": 2858619,
+        "count": 563,
+        "tokens_est": 2552084,
         "length": {
             "unit": "characters",
-            "avg": 17040.95,
-            "median": 16601,
-            "std": 10851.32,
-            "min": 2061,
-            "max": 50003,
-            "total": 11434478
+            "avg": 18132.04,
+            "median": 17395,
+            "std": 11041.1,
+            "min": 2119,
+            "max": 45243,
+            "total": 10208339
         },
         "histogram": {
             "<=100": 0,
@@ -17,14 +17,14 @@
             "201-500": 0,
             "501-1000": 0,
             "1001-2000": 0,
-            "2001-5000": 125,
-            "5001-10000": 115,
-            ">10000": 431
+            "2001-5000": 84,
+            "5001-10000": 86,
+            ">10000": 393
         },
         "property": {
             "format": {
                 "diff": 0,
-                "jac": 671,
+                "jac": 563,
                 "markdown": 0,
                 "repo": 0,
                 "session": 0
@@ -33,10 +33,10 @@
                 "fullstack": 0,
                 "function": 0,
                 "graph": 0,
-                "osp": 671
+                "osp": 563
             },
             "source": {
-                "agent": 671,
+                "agent": 563,
                 "article": 0,
                 "code": 0,
                 "docs": 0,
@@ -48,21 +48,21 @@
                 "format": "jac",
                 "class": "osp",
                 "source": "agent",
-                "count": 671
+                "count": 563
             }
         ]
     },
     "valid": {
-        "count": 74,
-        "tokens_est": 331157,
+        "count": 62,
+        "tokens_est": 289922,
         "length": {
             "unit": "characters",
-            "avg": 17900.42,
-            "median": 16949.0,
-            "std": 9694.59,
-            "min": 2203,
-            "max": 42401,
-            "total": 1324631
+            "avg": 18704.65,
+            "median": 18147.5,
+            "std": 10341.36,
+            "min": 2392,
+            "max": 43174,
+            "total": 1159688
         },
         "histogram": {
             "<=100": 0,
@@ -70,14 +70,14 @@
             "201-500": 0,
             "501-1000": 0,
             "1001-2000": 0,
-            "2001-5000": 9,
+            "2001-5000": 7,
             "5001-10000": 11,
-            ">10000": 54
+            ">10000": 44
         },
         "property": {
             "format": {
                 "diff": 0,
-                "jac": 74,
+                "jac": 62,
                 "markdown": 0,
                 "repo": 0,
                 "session": 0
@@ -86,10 +86,10 @@
                 "fullstack": 0,
                 "function": 0,
                 "graph": 0,
-                "osp": 74
+                "osp": 62
             },
             "source": {
-                "agent": 74,
+                "agent": 62,
                 "article": 0,
                 "code": 0,
                 "docs": 0,
@@ -101,7 +101,7 @@
                 "format": "jac",
                 "class": "osp",
                 "source": "agent",
-                "count": 74
+                "count": 62
             }
         ]
     }

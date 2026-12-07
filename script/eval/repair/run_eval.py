@@ -10,7 +10,7 @@ hidden tests as the main.test.jac annex. Two prompt modes:
 Output: output/eval/code_fix/<ds>/<tag>_<mode>_<stamp>/{predictions,results}.jsonl + summary.json.
 """
 
-import argparse, json, sys, time
+import argparse, json, random, sys, time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -117,11 +117,16 @@ def main():
     cli.add_argument("--tag", default=None, help="output tag (default: adapter run name)")
     cli.add_argument("--modes", default="first,traj", help="comma list of first,traj")
     cli.add_argument("--limit", type=int, default=0)
+    cli.add_argument("--data", type=Path, default=VALID, help="records to replay (default: the valid split); a train split checks what was learned")
+    cli.add_argument("--sample", type=int, default=0, help="random subset of this many records (seeded), 0 = all")
+    cli.add_argument("--seed", type=int, default=0)
     cli.add_argument("--batch-size", type=int, default=4)
     cli.add_argument("--workers", type=int, default=4, help="grader workers")
     args = cli.parse_args()
 
-    recs  = [json.loads(l) for l in VALID.read_text().splitlines() if l.strip()]
+    recs  = [json.loads(l) for l in args.data.read_text().splitlines() if l.strip()]
+    if args.sample:
+        recs = random.Random(args.seed).sample(recs, min(args.sample, len(recs)))
     recs  = recs[: args.limit or None]
     tests = {}
     for l in RAW.read_text().splitlines():
@@ -137,6 +142,8 @@ def main():
     if not args.adapter:
         cli.error("pass --adapter or --regrade")
     tag = args.tag or Path(args.adapter).parent.parent.name
+    if args.data != VALID:
+        tag += f"_{args.data.stem}{args.sample or ''}"
 
     model, tokenizer = load_model(args.adapter, MAX_SEQ_LENGTH)
     jac_cli.purge_pg()
