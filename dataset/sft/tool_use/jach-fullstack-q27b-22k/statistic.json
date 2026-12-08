@@ -1,0 +1,45 @@
+{
+  "records": {
+    "train": 89
+  },
+  "from": "/home/ryl/Documents/Jaseci/JacLLM/dataset/sft/tool_use/jach-fullstack/train.jsonl",
+  "input_records": 78,
+  "cut_records": 11,
+  "max_tokens": 22528,
+  "overlap": 4096,
+  "tokenizer": "/home/ryl/.cache/huggingface/hub/models--Qwen--Qwen3.8-27B/snapshots/37561816e66b5b9153b1b64c10968c18c1e6f4a0/",
+  "tokens": {
+    "total": 874628,
+    "median": 6997,
+    "max": 22424
+  },
+  "rejected_over_max": [
+    {
+      "app": "rebuild-planner",
+      "fp": "rebuild-planner/20261207-163639-solmed",
+      "window": 0,
+      "part": 1,
+      "tokens": 26817,
+      "trained_calls": 6
+    }
+  ],
+  "by_difficulty": {
+    "medium": 15,
+    "hard": 15,
+    "expert": 47,
+    "easy": 12
+  },
+  "by_app": {
+    "level3-booking": 7,
+    "level6-private-todo": 8,
+    "level5-notes-pages": 7,
+    "rebuild-liveboard": 4,
+    "rebuild-sketchpad": 13,
+    "rebuild-coderoom": 4,
+    "level4-kanban": 8,
+    "level2-todo": 6,
+    "rebuild-planner": 26,
+    "level1-like": 6
+  },
+  "trained_calls": 840
+}

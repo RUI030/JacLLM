@@ -1,0 +1,62 @@
+# Qwen3.8-27B: continue the 1123 SFT model on Jach full-stack tool-use trajectories only (decided 2026-12-08).
+# Base: the 1123 SFT checkpoint-90 adapter (the model tested in the fab27 app runs) merged into the bf16 Qwen3.8-27B
+#   (script/merge_lora_vlm.py; 2026-12-08 the source adapter was the backup Jach/runs/q27b-ckpt90/checkpoint-90.bak,
+#   since save_total_limit had removed checkpoint-90 from output/adapter/1123-qwen27b-r32/sft). A fresh LoRA is trained
+#   on it, so the shape is free; r32 / alpha 23 / rslora kept from 1123.
+# Data: jach-fullstack only (no older SFT sets), every record, no valid split (validation = building apps the set does
+#   not hold in the Jach harness). The committed set is cut for 32k; the 27B trains up to ~24k on 48GB, so it is re-cut
+#   to 22528 with jach_fullstack_rewindow.py (overlapping windows at reply boundaries, 27B tokenizer):
+#   python script/dataset/sft/jach_fullstack_rewindow.py --tokenizer <Qwen3.8-27B snapshot> --max-token 22528 \
+#     --out-dir dataset/sft/tool_use/jach-fullstack-q27b-22k
+# Small set (89 records, ~0.88M tokens, ~0.10M trained): lr 1e-4, 2 epochs, grad_acc 4 (~10 optimizer steps per epoch),
+#   loss logged every step, a checkpoint every 5 steps (all kept). No eval split.
+recipe:
+  name: qwen27b-jach-fullstack
+  stage: sft
+  base_model: output/model/JacLLM-1123-qwen27b-ckpt90-bf16
+  adapter: ""
+  out_dir: output/adapter/1208-qwen27b-jach-fullstack/sft
+  seed: 3407
+  max_seq_length: 22528
+  load_in_4bit: true
+  text_only: true
+  chat_template: null
+  log_freq: 1
+
+hyperparams:
+  epochs: 2
+  batch_size: 1
+  grad_acc: 4
+  lr: 1.0e-4
+  embed_lr: 0
+  optimizer: adamw_8bit
+  scheduler: linear
+  warmup_steps: 2
+  weight_decay: 1.0e-3
+  max_steps: -1
+  save_steps: 5
+  save_total_limit: null
+  do_eval: false
+  lora_rank: 32
+  lora_alpha: 23
+  lora_dropout: 0
+  rslora: true
+  bias: none
+  grad_checkpt: true
+  packing: true
+  target_module:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  instruction_part: "<|im_start|>user\n"
+  response_part:    "<|im_start|>assistant\n"
+
+mixing:
+  strategy: concat
+
+datasets:
+  - {task: tool_use, name: jach-fullstack-q27b-22k, split: train}
