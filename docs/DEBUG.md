@@ -56,14 +56,37 @@ Open the notebook and restart the kernel.
   unmerged: ```` ```jac cl { def:pub Counter() ... ````, matching the training
   answer. `disable_adapter()`: React. Merged: React, identical to the base.
 - **Fix:** `load_model` keeps adapters with `target_parameters` unmerged
-  (commit `c44edd6`). Ornith adapters still merge (they need it to avoid
-  mis-attaching). For exports (GGUF / deployment), merge into 16-bit with
+  (commit `c44edd6`). Since `97b531a` every adapter on a 4-bit base stays
+  attached too (see "Dense adapter merged into 4-bit" below). For exports (GGUF / deployment), merge into 16-bit with
   `save_pretrained_merged(..., "merged_16bit")`, never into the 4-bit model,
   and verify on a training prompt.
 - **Also affected:** the earlier CPT-adapter inference test (which produced
   invalid syntax like `func factorial`) went through the same merge path, so
   what it showed was the base model.
 
+
+## 3b. Dense adapter merged into 4-bit ≈ base model (Ornith-9B, Qwen3.8-27B)
+
+- **Symptom:** the 1201 OSP-repair adapter (Ornith-9B, r16) scored the same as
+  its v1.35 base on every eval, and 67 of 74 replies on its own training rows
+  were byte-identical to the base. On 27B (r32), Nitin test was 24% merged vs
+  ~52% unmerged on a 25-problem A/B.
+- **Cause:** the dense-LoRA branch of `load_model` still ran
+  `merge_and_unload()` into the NF4 base; re-rounding the quantised weights
+  wipes out a small LoRA delta. PEFT warns "Merge lora module to 4-bit linear
+  may get different generations due to rounding errors" in the eval log.
+- **How it was confirmed:** final-turn loss on 6 training rows: base 0.137,
+  merged 0.133, unmerged 0.054.
+- **Fix:** `load_model` keeps any adapter on a 4-bit base attached (`97b531a`).
+  The September "mis-attaching" that motivated the merge (`078b39f`) is most
+  likely the `.language_model.` key mismatch in section 1. Evals of dense
+  adapters run before `97b531a` measured roughly the base model; rerun them.
+- **Rule from now on (2026-12-07):** keep LoRA weights in 16-bit; to build a
+  merged model, merge 16-bit LoRA into the original 16-bit base, then quantize
+  the result to 4-bit and save. Never merge into a 4-bit base (it dequantizes,
+  adds and requantizes, the path that erased the adapter above). Checked on
+  the 1201 adapter: merged into bf16 then loaded 4-bit 0.060, merged into
+  4-bit 0.133, unmerged 0.054, base 0.137.
 
 ## 4. Packed SFT trained the next conversation's system prompt
 

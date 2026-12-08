@@ -213,7 +213,7 @@ This opens a terminal chat loop. Use `/clear` to reset conversation history.
 python script/merge_lora.py --adapter output/adapter/<run>/adapter [--out output/model/<name>] [--no-4bit] [--gguf q4_k_m]
 ```
 
-Merged outputs are written to `output/model/<adapter_dir_name>` unless `--out` is given. Defaults sit in the Setting block of [`script/merge_lora.py`](script/merge_lora.py).
+The LoRA is merged into the original 16-bit base shards, then the merged model is quantized to 4-bit and saved (`--no-4bit` keeps the 16-bit merge). It never merges into a 4-bit base: that rounds the LoRA away (see `docs/DEBUG.md`). Merged outputs are written to `output/model/<adapter_dir_name>` unless `--out` is given. Defaults sit in the Setting block of [`script/merge_lora.py`](script/merge_lora.py).
 
 ## Recommended Workflow
 

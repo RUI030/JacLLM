@@ -4,21 +4,30 @@
 clean Qwen3.5-style dense LM — required for Unsloth Studio / vLLM / llama.cpp
 to load it without CPU-offload errors.
 
+Merge rule (CLAUDE.md, docs/DEBUG.md): the LoRA is merged into the original 16-bit base
+shards, and only the merged model is quantized to 4-bit. Merging into an already-quantized
+4-bit base (dequantize, add, requantize) rounds the LoRA away: on the 1201 Ornith adapter the
+final-turn loss was 0.133 that way vs 0.060 this way (base 0.137, unmerged 0.054).
+
 Usage:
     python script/merge_lora.py \\
         --adapter output/adapter/<run>/adapter \\
         --out output/model/<name>
 """
 
-import argparse, json, struct
+import argparse, gc, json, shutil, struct, sys
 from pathlib import Path
 
 from unsloth import FastLanguageModel
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from utils.model import load_model
 
 # Setting =================================================
 ADAPTER   = "path/to/adapter"    # override with --adapter
 OUT       = ""                   # override with --out; empty => output/model/<adapter_dir_name>
-Q4BIT     = True                 # merged_4bit vs merged_16bit
+Q4BIT     = True                 # merge in 16-bit, then save quantized 4-bit; False = save the 16-bit merge
 LOAD_4BIT = True                 # load the adapter on the 4-bit base either way: merged_16bit merges into the
                                  # original bf16 shards from the HF cache, and a 16-bit load does not fit 16GB
 TEXT_ONLY = True                 # unwrap Ornith processor VLM wrapper
@@ -89,26 +98,11 @@ def is_local_4bit_base(adapter_path: Path) -> bool:
     )
 
 
-def clear_weight_conversions(model) -> int:
-    """Keep native model keys when resaving a local merged 4-bit base."""
-    cleared = 0
-    seen = set()
-    for module in model.modules():
-        if id(module) in seen:
-            continue
-        seen.add(id(module))
-        conversions = getattr(module, "_weight_conversions", None)
-        if not conversions:
-            continue
-        module._weight_conversions = []
-        cleared += len(conversions)
-    return cleared
-
 # CLI overrides ============================================
 cli = argparse.ArgumentParser(add_help=False)
 cli.add_argument("--adapter", dest="adapter", help="path to adapter/ folder")
 cli.add_argument("--out",     dest="out",     help="output folder (default: output/model/<adapter_dir_name>)")
-cli.add_argument("--no-4bit", dest="no_4bit", action="store_true", help="save as merged_16bit instead of merged_4bit (still loads 4-bit)")
+cli.add_argument("--no-4bit", dest="no_4bit", action="store_true", help="save the 16-bit merge instead of quantizing it to 4-bit")
 cli.add_argument("--gguf",    dest="gguf",    help="export GGUF instead of HF merged. Value = quant method: q4_k_m / q5_k_m / q8_0 / iq4_xs / f16")
 cli.add_argument("--keep-vlm-wrapper", dest="keep_wrapper", action="store_true", help="skip text_only unwrap (keep processor wrapper)")
 args, _ = cli.parse_known_args()
@@ -133,6 +127,10 @@ print(f"Adapter   : {adapter_path}")
 print(f"Out       : {out_path}")
 print(f"Quant     : {'4bit' if Q4BIT else '16bit'} (load {'4bit' if LOAD_4BIT else '16bit'})")
 print(f"Text-only : {TEXT_ONLY}")
+
+if not args.gguf and is_local_4bit_base(adapter_path):
+    raise SystemExit("base model is a local 4-bit checkpoint: no 16-bit shards to merge into. "
+                     "Train on (or point base_model_name_or_path at) the 16-bit base; see the merge rule above.")
 
 # Load =====================================================
 model, tokenizer = FastLanguageModel.from_pretrained(
@@ -165,19 +163,23 @@ if args.gguf:
     print(f"Method    : gguf ({args.gguf})")
     model.save_pretrained_gguf(str(out_path), tokenizer, quantization_method=args.gguf)
 else:
-    # merged_4bit_forced: unsloth refuses plain merged_4bit unless you opt in
-    # (warns about accuracy loss if you plan to convert to GGUF afterwards).
-    # We're doing this as a terminal step for Studio/vLLM inference, not a
-    # staging point, so forced is the right choice.
-    save_method = "merged_4bit_forced" if Q4BIT else "merged_16bit"
-    print(f"Method    : {save_method}")
-    if is_local_4bit_base(adapter_path):
-        cleared = clear_weight_conversions(model)
-        print(f"Local 4-bit base weight conversions cleared: {cleared}")
-    model.save_pretrained_merged(str(out_path), tokenizer, save_method=save_method)
+    # merged_16bit streams the original 16-bit shards one at a time and adds the LoRA per tensor,
+    # so the full 16-bit model never sits in VRAM or RAM.
+    merged16 = out_path.with_name(out_path.name + ".bf16-tmp") if Q4BIT else out_path
+    print(f"Method    : merged_16bit -> {merged16}")
+    model.save_pretrained_merged(str(merged16), tokenizer, save_method="merged_16bit")
     if TEXT_ONLY:
-        repaired = fix_text_only_weight_prefix(out_path)
-        print(f"Text-only key-prefix repairs: {repaired}")
+        print(f"Text-only key-prefix repairs: {fix_text_only_weight_prefix(merged16)}")
+    if Q4BIT:
+        del model, base
+        gc.collect(); torch.cuda.empty_cache(); torch.cuda.ipc_collect()
+        print(f"Quantize  : {merged16} -> 4-bit {out_path}")
+        model, tokenizer = load_model(str(merged16), MAX_SEQ_LENGTH, load_in_4bit=True)
+        model.save_pretrained(str(out_path))
+        tokenizer.save_pretrained(str(out_path))
+        if TEXT_ONLY:
+            print(f"Text-only key-prefix repairs: {fix_text_only_weight_prefix(out_path)}")
+        shutil.rmtree(merged16)
 
 print(f"\nDone. Merged model at: {out_path}")
 print(f"Check size: du -sh {out_path}")

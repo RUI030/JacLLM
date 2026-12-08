@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent.parent))
 from utils.classifier          import classify_structural as classify
-from dataset.pipeline          import report, split_and_write
+from dataset.pipeline          import report, split_and_write, token_counter
 from dataset.trajectory.common import redact, to_template_input
 
 # Setting =================================================
@@ -30,18 +30,6 @@ PATCH_FILE = re.compile(r"\*\*\* (?:Add|Update) File: (\S.*)")
 SHELL_WRITE = re.compile(r"(?:>>?|\btee(?: -a)?|\bsed -i\S*|\bcp|\bmv)\s+[^\n;|&]*?\.(\w+)\b")
 
 # Functions ===============================================
-def token_counter(tokenizer_name: str):
-    from transformers import AutoTokenizer
-    tok = AutoTokenizer.from_pretrained(tokenizer_name)
-    def n_tokens(msgs: list[dict], tools: list[dict]) -> int:
-        parsed = [{**m, "tool_calls": [{**c, "function": {**c["function"], "arguments": json.loads(c["function"]["arguments"])}}
-                                       for c in m["tool_calls"]]} if "tool_calls" in m else m for m in msgs]
-        text = tok.apply_chat_template(parsed, tools=tools, tokenize=False)
-        return len(tok(text, add_special_tokens=False)["input_ids"])
-    n_tokens.tok = tok
-    return n_tokens
-
-
 def jac_written(traj: dict) -> str:
     """Jac code the model wrote (write/edit arguments on .jac files), for the structural class."""
     code = []
