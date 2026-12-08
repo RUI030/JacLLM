@@ -1,15 +1,11 @@
 {
   "records": {
-    "train": 68,
-    "valid": 10
+    "train": 78
   },
   "trajectories": 85,
   "windowed_sessions": 2,
   "rejected": 9,
-  "valid_runs": [
-    "level1-like/20261206-224334-codex",
-    "rebuild-sketchpad/20261207-092115-solcmp"
-  ],
+  "valid_runs": [],
   "max_tokens": 32768,
   "tokens": {
     "total": 823625,
