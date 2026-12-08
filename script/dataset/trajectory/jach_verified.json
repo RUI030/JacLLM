@@ -1,0 +1,138 @@
+[
+ {
+  "run": "20261206-232232-luna-solretry",
+  "app": "level1-like",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Like counts up and is kept on reload."
+ },
+ {
+  "run": "20261206-232812-luna-solretry",
+  "app": "level2-todo",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Empty add is ignored; added tasks are kept on reload."
+ },
+ {
+  "run": "20261206-233402-luna-solretry",
+  "app": "level3-booking",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Booking without a name shows a message; booked slots kept."
+ },
+ {
+  "run": "20261206-233735-luna",
+  "app": "level4-kanban",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Add, move left/right, delete all work; empty add ignored; kept on reload."
+ },
+ {
+  "run": "20261207-000043-luna-solretry",
+  "app": "level5-notes-pages",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Add, open, edit and save a note, Back, About page, navigation all work."
+ },
+ {
+  "run": "20261207-001042-luna-solretry",
+  "app": "level6-private-todo",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Sign up, log out, wrong password message, per-user tasks; empty sign up shows 'Signup failed'."
+ },
+ {
+  "run": "20261207-030416-luna-solretry",
+  "app": "rebuild-sketchpad",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Sign up, new drawing, editor toolbar, zoom, list; wrong password message. Cosmetic: list shows a raw ISO timestamp."
+ },
+ {
+  "run": "20261207-041526-luna-solretry",
+  "app": "rebuild-liveboard",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Create room, room page with board/chat/members, unknown room code message; live sync passed in the harness actions (two browsers)."
+ },
+ {
+  "run": "20261207-055006-luna-solretry",
+  "app": "rebuild-coderoom",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Sign up, create room, problem list with Hard filter, problem page; wrong password message. Live pairing passed in the harness actions. Has a manual Refresh button next to the editor."
+ },
+ {
+  "run": "20261207-092115-solcmp",
+  "app": "rebuild-sketchpad",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Sign up, new drawing, editor toolbar, zoom, list; wrong password message. Cosmetic: list shows a raw ISO timestamp."
+ },
+ {
+  "run": "20261207-163639-solmed",
+  "app": "rebuild-planner",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Login/redirects, inbox, week/day/month views, quick-add, settings, per-user isolation all work. Times show '9: 0' / '12: 0': a Jac 0.40.2 client-runtime bug (`:02d` pads with spaces), the model's code is correct."
+ },
+ {
+  "run": "20261206-224334-codex",
+  "app": "level1-like",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Like counts up and is kept on reload."
+ },
+ {
+  "run": "20261206-225321-codex",
+  "app": "level2-todo",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Empty add is ignored; added tasks are kept on reload."
+ },
+ {
+  "run": "20261206-225611-codex",
+  "app": "level3-booking",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Booking without a name shows a message; booked slots kept."
+ },
+ {
+  "run": "20261206-225958-codex",
+  "app": "level4-kanban",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Add, move left/right, delete all work; empty add ignored; kept on reload."
+ },
+ {
+  "run": "20261206-230631-codex",
+  "app": "level5-notes-pages",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Add, open, edit and save a note, Back, About page, navigation all work."
+ },
+ {
+  "run": "20261206-231216-codex",
+  "app": "level6-private-todo",
+  "verdict": "ok",
+  "checked": "2026-12-07",
+  "how": "Playwright: harness actions + extra flows (empty input, wrong password, second user, reload) + screenshots reviewed",
+  "notes": "Sign up, log out, wrong password message, per-user tasks; empty sign up shows 'Signup failed'."
+ }
+]

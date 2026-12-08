@@ -1,0 +1,38 @@
+{
+  "records": {
+    "train": 68,
+    "valid": 10
+  },
+  "trajectories": 85,
+  "windowed_sessions": 2,
+  "rejected": 9,
+  "valid_runs": [
+    "level1-like/20261206-224334-codex",
+    "rebuild-sketchpad/20261207-092115-solcmp"
+  ],
+  "max_tokens": 32768,
+  "tokens": {
+    "total": 823625,
+    "median": 6645,
+    "max": 31246
+  },
+  "by_difficulty": {
+    "easy": 12,
+    "medium": 15,
+    "hard": 15,
+    "expert": 36
+  },
+  "by_app": {
+    "level1-like": 6,
+    "level2-todo": 6,
+    "level3-booking": 7,
+    "level4-kanban": 8,
+    "level5-notes-pages": 7,
+    "level6-private-todo": 8,
+    "rebuild-sketchpad": 12,
+    "rebuild-liveboard": 4,
+    "rebuild-coderoom": 3,
+    "rebuild-planner": 17
+  },
+  "trained_calls": 846
+}
