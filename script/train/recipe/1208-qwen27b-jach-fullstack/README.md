@@ -121,3 +121,39 @@ data gaps for the next set.
 
 Evidence: `Jach/runs/jf27/<arm>-<app>/` (`jach.log`, `run_dir.txt`, `e2e/results.json`, `e2e/shots/*.png`), the
 driver `Jach/runs/jf27/drive.sh` and the checker `Jach/runs/jf27/e2e_check.py`.
+
+## Follow-up runs (2026-12-09)
+
+Two checks of whether the result above is about Jach rather than the model: the same model (epoch 2) in the pi harness
+on the apps it failed in Jach, and the same 9 apps in Jach with thinking on (`JACH_THINK=1`). Same e2e checker.
+
+| App (level) | Jach, thinking off (above) | e2e | pi (Jac 0.40, uplift) | e2e | Jach, thinking on | e2e |
+|---|---|---|---|---|---|---|
+| shopping (L2) | stalled:T01,T02 | 1/3 | 115 s | **3/3** | stalled:T01,T02, 41 turns | app does not start |
+| guestbook (L2) | stalled:T01 | app does not start | 145 s | **2/2** | stalled:plan, 9 turns | 0/2 |
+| notes-modal (L3) | **passed** | **3/3** | – | – | **passed**, 23 turns | **3/3** |
+| pantry (L4) | stalled:T02 | **4/4** | – | – | stalled:T01–T03, 31 turns | app does not start |
+| forum (L5) | **passed** | **4/4** | – | – | stalled:plan, 9 turns | 0/4 |
+| shop-pages (L5) | stalled:plan | app does not start | 1480 s | 0/3 | stalled:T01,T02, 44 turns | app does not start |
+| private-bookmarks (L6) | stalled:T01 | 0/3 | 95 s | **3/3** | stalled:T01, 59 turns | app does not start |
+| TaskBoard (rebuild) | stalled:plan | 0/5 | 1 h timeout | 0/5 | stalled:plan, 20 turns | 0/5 |
+| LivePoll (rebuild) | stalled:plan | app does not start | 1 h timeout | app does not start | stalled:T03,T04, tests 11/11, 240 turns | 0/3 |
+| **Total** | | **12/30** | | **8/21** | | **3/30** |
+
+**pi passes three apps that Jach stalls on** (shopping, guestbook, private-bookmarks). pi only gates on the browser;
+Jach also refuses code at every write and submit (compile, wiring, descriptions, conventions such as an endpoint
+returning a node, tests). The pi shopping app returns `list[Item]` nodes, which Jach's convention check refuses. The
+Jach refusals checked here were real faults (a wrong id that the model's own tests caught, compile errors), so the
+fix is in the data, not in Jach: regenerate the set with current Jach (34 of 78 records predate the convention rule)
+and add view-object / `jid()` examples.
+
+**Thinking on is worse in Jach (3/30 against 12/30).** It added Jac mistakes not seen with thinking off: client calls
+to server functions without `await` (shopping, pantry: E1042), an unquoted `@jac/runtime` import (private-bookmarks),
+`product.id` (shop-pages). Its larger first writes also fail more checks early, and in the plan phase each failure
+counts toward the 5-failure limit (forum stopped after 9 turns with five real, fixed-one-at-a-time faults). The one
+gain is LivePoll: thinking on finished T01 and T02 (11/11 tests) where every other run stalled at plan, but the
+host console it then needed was never built. The model was trained with empty think blocks, so thinking off is the
+right setting for it.
+
+Evidence: `Jach/runs/jf27/{pi-<app>, jft-<app>}/`, the pi runs in `Jach/runs/jf27/pi/`, the driver
+`Jach/runs/jf27/pi_then_think.sh` and `timing.txt`.
