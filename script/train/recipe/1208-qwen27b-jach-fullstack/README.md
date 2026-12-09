@@ -138,7 +138,7 @@ on the apps it failed in Jach, and the same 9 apps in Jach with thinking on (`JA
 | private-bookmarks (L6) | stalled:T01 | 0/3 | 95 s | **3/3** | stalled:T01, 59 turns | app does not start |
 | TaskBoard (rebuild) | stalled:plan | 0/5 | 1 h timeout | 0/5 | stalled:plan, 20 turns | 0/5 |
 | LivePoll (rebuild) | stalled:plan | app does not start | 1 h timeout | app does not start | stalled:T03,T04, tests 11/11, 240 turns | 0/3 |
-| **Total** | | **12/30** | | **8/21** | | **3/30** |
+| **Total** | | **12/30** | | **8/19** | | **3/30** |
 
 **pi passes three apps that Jach stalls on** (shopping, guestbook, private-bookmarks). pi only gates on the browser;
 Jach also refuses code at every write and submit (compile, wiring, descriptions, conventions such as an endpoint
